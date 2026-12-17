@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geteilter Schichtplan – Schichtplaner &amp; Gehaltsrechner</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Ein geteilter Schichtplan aus der App Schichtplaner & Gehaltsrechner.">
+<style>
+:root{--bg:#f7f4ef;--card:#fff;--ink:#1f1b17;--mute:#6f675f;--line:#e4ded5;--acc:#c8371e}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1a17;--card:#262320;--ink:#f1ece5;--mute:#a39b91;--line:#3a3530;--acc:#ff7a5c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 20px 48px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+header .logo{width:52px;height:52px;border-radius:14px;background:var(--acc);display:grid;place-items:center;color:#fff;font-weight:800;font-size:24px}
+header a{color:inherit;text-decoration:none}
+header b{font-size:20px;display:block;line-height:1.2}
+header small{color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 22px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none}
+nav a[aria-current]{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:16px 0}
+h1{font-size:28px;line-height:1.25;margin:8px 0 12px}
+h2{font-size:21px;margin:26px 0 8px}
+h4{font-size:17px;margin:22px 0 4px}
+a{color:var(--acc)}
+ul{padding-left:22px}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer a{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<header><a href="index.html" class="logo" aria-hidden="true">S</a><a href="index.html"><b>Schichtplaner &amp; Gehaltsrechner</b><small>Schichtkalender mit Brutto-Netto-Rechner</small></a></header>
+<nav aria-label="Seiten"><a href="index.html">Start</a><a href="support.html">Hilfe &amp; Kontakt</a><a href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></nav>
+<style>
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
+.bar h2{margin:0;font-size:22px}
+.bar button,.tools button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-weight:700;min-width:44px;height:44px;padding:0 14px;cursor:pointer}
+.tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:10px 0}
+.tools label{display:flex;align-items:center;gap:8px;font-size:15px}
+.tools input{width:20px;height:20px;accent-color:var(--acc)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .wd{text-align:center;font-size:13px;color:var(--mute);font-weight:600}
+.cal .d{position:relative;aspect-ratio:1/1.05;border-radius:10px;background:var(--c,var(--card));color:var(--tc,var(--ink));display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--line);overflow:hidden;line-height:1.1}
+.cal .d:not(.free){border-color:transparent}
+.cal .d .n{font-size:14px;font-weight:600}
+.cal .d b{font-size:16px;min-height:1.1em}
+.cal .d small{display:none;font-size:11px;opacity:.9}
+.cal .d.today{box-shadow:inset 0 0 0 3px var(--ink)}
+.cal .d.hol .n{text-decoration:underline 2px}
+.cal .d i{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--card)}
+.cal .d.fe::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 5px,currentColor 5px 7px);opacity:.2}
+@media(min-width:560px){.cal .d{aspect-ratio:4/3}.cal .d small{display:block}}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 3px;font-size:14px;background:var(--card)}
+.chip b{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:999px;background:var(--c);color:var(--tc);font-size:12px;padding:0 4px}
+.now{display:flex;gap:18px;flex-wrap:wrap}
+.now div{flex:1;min-width:140px}
+.now b{display:block;font-size:19px}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.btn{display:inline-block;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;border-radius:12px;padding:10px 18px}
+</style>
+<div id="pv"><p class="mute">Plan wird geladen …</p></div>
+<noscript><p>Zum Anzeigen des Plans muss JavaScript eingeschaltet sein.</p></noscript>
+<script>
+// ===== Rechenkern: Feiertage, Schichtstunden, Lohnsteuer (PAP), Sozialversicherung =====
+const PARAMS = {
+  2026: {base:2026, status:'gültig', gfb:12348, anp:1230, sap:36, efa:4260, kfb:9756, solz:20350,
+    bbgKV:5812.5, bbgRV:8450, kvErm:14.0, kv:14.6, zbAvg:2.9, pvAN:1.8, pvANsn:2.3, pvKL:0.6, rvAN:9.3, avAN:1.3,
+    w1:14071, w2:34939, w3:222260, capNacht:50, capSoFt:50, capSV:25},
+  2027: {base:2027, status:'vorläufig', gfb:12564, anp:1430, sap:36, efa:4260, kfb:10056, solz:20350,
+    bbgKV:6375, bbgRV:8850, kvErm:14.0, kv:14.6, zbAvg:2.9, pvAN:1.8, pvANsn:2.3, pvKL:0.9, rvAN:9.3, avAN:1.3,
+    w1:14071, w2:34939, w3:222260, capNacht:50, capSoFt:75, capSV:25}
+};
+function params(y){ const k = y <= 2026 ? 2026 : 2027; return Object.assign({}, PARAMS[k], {year:y, exact: y === k}); }
+
+function tarif(x, p){
+  x = Math.floor(Math.max(0, x));
+  if (p.base === 2026){
+    if (x <= 12348) return 0;
+    if (x <= 17799){ const y = (x - 12348) / 1e4; return Math.floor((914.51 * y + 1400) * y); }
+    if (x <= 69878){ const z = (x - 17799) / 1e4; return Math.floor((173.10 * z + 2397) * z + 1034.87); }
+    if (x <= 277825) return Math.floor(0.42 * x - 11135.63);
+    return Math.floor(0.45 * x - 19470.38);
+  }
+  if (x <= 12564) return 0;
+  if (x <= 17799){ const y = (x - 12564) / 1e4; return Math.floor((952.24 * y + 1400) * y); }
+  if (x <= 70600){ const z = (x - 17799) / 1e4; return Math.floor((170.74 * z + 2397) * z + 993.86); }
+  if (x <= 249999) return Math.floor(0.42 * x - 11241.73);
+  if (x <= 279999) return Math.floor(0.45 * x - 18741.70);
+  return Math.floor(0.47 * x - 24341.68);
+}
+function up56(zx, p){
+  const diff = (tarif(zx * 1.25, p) - tarif(zx * 0.75, p)) * 2;
+  const mist = Math.floor(zx * 0.14);
+  return Math.max(diff, mist);
+}
+function mst56(zzx, p){
+  zzx = Math.floor(zzx);
+  let st;
+  if (zzx > p.w2){
+    st = up56(p.w2, p);
+    if (zzx > p.w3){ st = Math.floor(st + (p.w3 - p.w2) * 0.42); st = Math.floor(st + (zzx - p.w3) * 0.45); }
+    else st = Math.floor(st + (zzx - p.w2) * 0.42);
+  } else {
+    st = up56(zzx, p);
+    if (zzx > p.w1){
+      const vergl = st;
+      const hoch = Math.floor(up56(p.w1, p) + (zzx - p.w1) * 0.42);
+      st = Math.min(hoch, vergl);
+    }
+  }
+  return st;
+}
+function taxForZve(zve, stkl, p){
+  if (stkl >= 5) return mst56(zve, p);
+  const kz = stkl === 3 ? 2 : 1;
+  return tarif(Math.floor(zve / kz), p) * kz;
+}
+// Jahreslohnsteuer nach dem Ablauf des BMF-Programmablaufplans (vereinfacht: nur gesetzlich versichert, keine Versorgungsbezüge)
+function lstJahr(re4, o, p){
+  const stkl = o.stkl, kz = stkl === 3 ? 2 : 1;
+  const sv = o.svJ == null ? re4 : o.svJ;
+  const anp = stkl < 6 ? Math.min(Math.ceil(re4), p.anp) : 0;
+  const sap = stkl < 6 ? p.sap : 0;
+  const efa = stkl === 2 ? p.efa : 0;
+  const kfb = stkl <= 3 ? o.zkf * p.kfb : stkl === 4 ? o.zkf * p.kfb / 2 : 0;
+  const vspR = Math.min(sv, p.bbgRV * 12) * p.rvAN / 100;
+  const kvSatz = o.kvz / 2 / 100 + p.kvErm / 2 / 100;
+  let pvSatz = (o.sachsen ? p.pvANsn : p.pvAN) / 100 + (o.kinderlos ? p.pvKL / 100 : 0) - (o.pvAbschl || 0) * 0.0025;
+  const vspKVPV = o.pkv ? (stkl === 6 ? 0 : Math.max(0, (o.pkvBasis + o.pkvPV - o.pkvAGZ) * 12))
+    : Math.min(sv, p.bbgKV * 12) * (kvSatz + pvSatz);
+  const vspAV = stkl < 6 ? Math.min(sv, p.bbgRV * 12) * p.avAN / 100 : 0;
+  const vspHB = Math.min(vspKVPV + vspAV, 1900);
+  const vsp = Math.ceil(Math.max(vspR + vspKVPV, vspR + vspHB) - 1e-9);
+  const zve = Math.max(0, re4 - anp - sap - efa - vsp - (o.freibetrag || 0));
+  const st = taxForZve(zve, stkl, p);
+  const jbmg = (o.zkf > 0 && stkl < 5) ? taxForZve(Math.max(0, zve - kfb), stkl, p) : st;
+  const frei = p.solz * kz;
+  const solz = jbmg <= frei ? 0 : Math.min(jbmg * 0.055, (jbmg - frei) * 0.119);
+  const kist = o.kirche ? jbmg * o.kistSatz / 100 : 0;
+  return {st, solz, kist, jbmg, zve, vsp};
+}
+const cents = v => Math.floor(v * 100 + 1e-6) / 100;
+
+// ===== Kalender & Feiertage =====
+const LAENDER = {BW:'Baden-Württemberg', BY:'Bayern', BE:'Berlin', BB:'Brandenburg', HB:'Bremen', HH:'Hamburg', HE:'Hessen',
+  MV:'Mecklenburg-Vorpommern', NI:'Niedersachsen', NW:'Nordrhein-Westfalen', RP:'Rheinland-Pfalz', SL:'Saarland',
+  SN:'Sachsen', ST:'Sachsen-Anhalt', SH:'Schleswig-Holstein', TH:'Thüringen'};
+const pad = n => String(n).padStart(2, '0');
+const ds = (y, m, d) => y + '-' + pad(m) + '-' + pad(d);           // m: 1..12
+const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const fmtD = dt => ds(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return fmtD(d); };
+const dayDiff = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
+const dim = (y, m) => new Date(y, m, 0).getDate();                 // m: 1..12
+function easter(y){
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  return ds(y, mo, da);
+}
+const holCache = {};
+// Liefert Map Datum -> {n: Name, opt: Hinweis}
+function holidays(y, land, opt){
+  opt = opt || {};
+  const key = [y, land, opt.mariae, opt.fronl, opt.augsburg, opt.osterPf].join('|');
+  if (holCache[key]) return holCache[key];
+  const E = easter(y), H = {};
+  const add = (d, n, lands, note) => { if (!lands || lands.includes(land)) H[d] = {n, note: note || ''}; };
+  add(ds(y,1,1), 'Neujahr');
+  add(ds(y,1,6), 'Heilige Drei Könige', ['BW','BY','ST']);
+  add(ds(y,3,8), 'Internationaler Frauentag', ['BE','MV']);
+  add(addDays(E,-2), 'Karfreitag');
+  if (land === 'BB' || opt.osterPf) add(E, 'Ostersonntag', null, land === 'BB' ? '' : 'nur in Brandenburg gesetzlich; hier als Feiertag gewertet');
+  add(addDays(E,1), 'Ostermontag');
+  add(ds(y,5,1), 'Tag der Arbeit');
+  add(addDays(E,39), 'Christi Himmelfahrt');
+  if (land === 'BB' || opt.osterPf) add(addDays(E,49), 'Pfingstsonntag', null, land === 'BB' ? '' : 'nur in Brandenburg gesetzlich; hier als Feiertag gewertet');
+  add(addDays(E,50), 'Pfingstmontag');
+  add(addDays(E,60), 'Fronleichnam', ['BW','BY','HE','NW','RP','SL']);
+  if ((land === 'SN' || land === 'TH') && opt.fronl) add(addDays(E,60), 'Fronleichnam', null, 'nur in einzelnen Gemeinden');
+  if (land === 'BY' && opt.augsburg) add(ds(y,8,8), 'Augsburger Friedensfest', null, 'nur Stadt Augsburg');
+  add(ds(y,8,15), 'Mariä Himmelfahrt', ['SL']);
+  if (land === 'BY' && opt.mariae !== false) add(ds(y,8,15), 'Mariä Himmelfahrt', null, 'in Gemeinden mit überwiegend katholischer Bevölkerung');
+  if (y >= 2019) add(ds(y,9,20), 'Weltkindertag', ['TH']);
+  add(ds(y,10,3), 'Tag der Deutschen Einheit');
+  add(ds(y,10,31), 'Reformationstag', ['BB','HB','HH','MV','NI','SN','ST','SH','TH']);
+  add(ds(y,11,1), 'Allerheiligen', ['BW','BY','NW','RP','SL']);
+  { const d22 = new Date(y, 10, 22, 12); const back = (d22.getDay() - 3 + 7) % 7; add(ds(y,11,22 - back), 'Buß- und Bettag', ['SN']); }
+  add(ds(y,12,25), '1. Weihnachtstag');
+  add(ds(y,12,26), '2. Weihnachtstag');
+  return holCache[key] = H;
+}
+// Zuschlagskategorie eines Tages zu einer Stunde: 3 = 150 %-Tage, 2 = Feiertag, 1 = Sonntag, 0 = keine
+function dayCat(d, h, land, opt){
+  const md = d.slice(5), y = +d.slice(0, 4);
+  if (md === '12-25' || md === '12-26' || md === '05-01' || (md === '12-24' && h >= 14)) return 3;
+  if (holidays(y, land, opt)[d] || (md === '12-31' && h >= 14)) return 2;
+  if (parseD(d).getDay() === 0) return 1;
+  return 0;
+}
+const toMin = t => { const [h, m] = (t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+
+// Teilt eine Schicht in Stundenarten auf (Pause wird anteilig abgezogen)
+function splitShift(d, t, s){
+  const r = {h:0, n:0, n3:0, nc:0, so:0, ft:0, bes:0};
+  if (!t || !t.work) return r;
+  let a = toMin(t.s), b = toMin(t.e);
+  if (b <= a) b += 1440;
+  const len = b - a; if (len <= 0) return r;
+  const opt = s.hol, land = s.land;
+  const ns = toMin(s.nStart), ne = toMin(s.nEnd);
+  const inNight = m => ns > ne ? (m >= ns || m < ne) : (m >= ns && m < ne);
+  const catCache = {};
+  const cat = (day, hr) => { const k = day + hr; if (catCache[k] == null) catCache[k] = dayCat(day, hr, land, opt); return catCache[k]; };
+  const nextDay = addDays(d, 1);
+  for (let m = a; m < b; m++){
+    const nd = m >= 1440, day = nd ? nextDay : d, mm = m % 1440, hr = Math.floor(mm / 60);
+    let c = cat(day, hr);
+    if (nd && hr < 4 && s.soExt) c = Math.max(c, cat(d, 23)); // nur wenn der Tarif 0–4 Uhr nach Sonn-/Feiertag mitbezahlt
+    if (c === 3) r.bes++; else if (c === 2) r.ft++; else if (c === 1) r.so++;
+    if (nd && hr < 4) r.nc++;                             // 0–4 Uhr, Schicht vor 0 Uhr begonnen
+    else if (inNight(mm)){ r.n++; if (mm >= 1200 || mm < 360) r.n3++; }
+  }
+  const f = Math.max(0, len - (t.p || 0)) / len / 60;
+  for (const k of ['n','n3','nc','so','ft','bes']) r[k] *= f;
+  r.h = Math.max(0, len - (t.p || 0)) / 60;
+  return r;
+}
+
+// Schichtart eines Tages inkl. abweichender Zeiten nur für diesen Tag
+function typeFor(st, d, c){
+  const t = st.types[c]; if (!t) return null;
+  const o = st.tov && st.tov[d];
+  return (o && t.work) ? Object.assign({}, t, o) : t;
+}
+// Effektive Schicht eines Tages (manuell > Rhythmus)
+// Bringeschicht: eingebaute „Bringe“ oder eigene Schicht mit Häkchen bzw. „Bringe“ im Namen. Zählt nie als Überstunde.
+const isBringe = (t, k) => !!t && (k === 'B' || t.br === true || (t.br === undefined && /bringe/i.test(t.n || '')));
+// Bringeschicht an einem Tag: Schichtart ist eine Bringeschicht oder der Tag hat den Schalter „Bringeschicht“
+const isBringeDay = (st, d, c) => { const t = c && st.types[c]; return !!(t && t.work && (isBringe(t, c) || (st.bring && st.bring[d]))); };
+function shiftOf(st, d){
+  if (st.ov[d] !== undefined) return st.ov[d] || null;
+  const pt = st.pattern; if (!pt || !pt.seq || !pt.start) return null;
+  const i = dayDiff(pt.start, d); // Der Rhythmus läuft auch vor dem ersten Tag der Folge weiter, damit das ganze Jahr gefüllt ist
+  const L = pt.seq.length, k = ((i % L) + L) % L;
+  const c = pt.seq[k]; return c === '-' ? 'X' : c;
+}
+
+// Stundensatz für Zuschläge
+function baseRate(s){
+  if (s.zbase > 0) return s.zbase;
+  return s.payMode === 'hour' ? s.rate : s.monthly / (s.weekH * 4.348);
+}
+
+// Ein Monat: Stunden und Bruttobestandteile
+// Durchschnitt der Zuschlagsstunden je gearbeiteter Schicht in den 13 Wochen vor Urlaubsbeginn (§ 11 BUrlG)
+let _refCache = null;
+function refAvg(st, start){
+  if (_refCache && _refCache.has(start)) return _refCache.get(start);
+  const s = st.settings, sum = {n:0, nc:0, so:0, ft:0, bes:0}; let n = 0;
+  for (let i = 91; i >= 1; i--){
+    const d = addDays(start, -i), c = shiftOf(st, d); if (!c) continue;
+    const t = typeFor(st, d, c); if (!t || !t.work) continue;
+    const r = splitShift(d, t, s); for (const k in sum) sum[k] += r[k]; n++;
+  }
+  const out = n ? Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, v / n])) : null;
+  if (_refCache) _refCache.set(start, out);
+  return out;
+}
+// Beginn des Urlaubsblocks: zurück über Urlaubs- und freie Tage bis zum letzten Arbeitstag
+function blockStart(st, key, c){
+  let d = key;
+  for (let i = 0; i < 70; i++){
+    const p = addDays(d, -1), pc = shiftOf(st, p), pt = pc && st.types[pc];
+    if (pc === c || !pt || !pt.work) d = p; else break;
+  }
+  return d;
+}
+const shiftH = t => { let a = toMin(t.s), b = toMin(t.e); if (b <= a) b += 1440; return Math.max(0, b - a - (t.p || 0)) / 60; };
+function monthHours(st, y, m){
+  const s = st.settings, out = {days:0, h:0, n:0, n3:0, nc:0, so:0, ft:0, bes:0, abs:0, cnt:{}, wc:{}, ht:{}, az:{n:0, nc:0, so:0, ft:0, bes:0}, azDays:0};
+  // Überstunden: Schicht an einem freien Tag zählt voll, längere/kürzere Zeiten als Plus/Minus, „Überstunden frei“ als Minus. Bringeschichten zählen nicht.
+  const uezOn = s.uezMode === 'konto' || s.uezMode === 'pay', planSt = {ov:{}, pattern:st.pattern};
+  out.uez = {plus:0, minus:0, aH:0, aDays:0, days:[]};
+  out.absH = 0;
+  for (let d = 1; d <= dim(y, m); d++){
+    const key = ds(y, m, d), c = shiftOf(st, key); if (!c) continue;
+    out.cnt[c] = (out.cnt[c] || 0) + 1;
+    const t = typeFor(st, key, c); if (!t) continue;
+    let wh = 0;
+    if (t.work){ const r = splitShift(key, t, s); wh = r.h; out.days++; for (const k of ['h','n','n3','nc','so','ft','bes']) out[k] += r[k]; out.wc[c] = (out.wc[c] || 0) + 1; out.ht[c] = (out.ht[c] || 0) + r.h; }
+    if (uezOn && (c === 'A' || (t.work && !isBringeDay(st, key, c)))){
+      const pc = shiftOf(planSt, key), pt = pc && st.types[pc], ph = pt && pt.work ? shiftH(c === 'A' ? typeFor(st, key, pc) : pt) : 0; // frei: Länge der geplanten Schicht an diesem Tag
+      const dlt = c === 'A' ? -ph : wh - ph, why = c === 'A' ? 'frei' : !ph ? 'extra' : dlt > 0 ? 'länger' : 'kürzer';
+      if (c === 'A' && ph){ out.uez.aH += ph; out.uez.aDays++; }
+      if (Math.abs(dlt) > 0.01){ if (dlt > 0) out.uez.plus += dlt; else out.uez.minus -= dlt; out.uez.days.push({d:key, h:dlt, why, c}); }
+    }
+    if (!t.work && c === 'A'){
+      // Zuschläge an freien Überstunden-Tagen nur, wenn der Betrieb sie zahlt
+      const pc = s.uezAZ === 'plan' ? shiftOf(planSt, key) : null, pt = pc && st.types[pc];
+      if (pt && pt.work){ const r = splitShift(key, typeFor(st, key, pc), s); for (const k of ['n', 'nc', 'so', 'ft', 'bes']) out.az[k] += r[k]; out.azDays++; }
+    }
+    else if (t.paid){
+      out.abs++;
+      // Bezahlte Stunden bei Stundenlohn: Länge der geplanten Schicht (z. B. 5 Std. bei Teilzeit), sonst der Wert aus dem Profil
+      { const qc = shiftOf(planSt, key), qt = qc && st.types[qc]; out.absH += qt && qt.work ? shiftH(typeFor(st, key, qc)) : (+s.absenceH || 0); }
+      // Zuschläge an Urlaubs-/Krankheitstagen: Krankheit nach geplanter Schicht (Entgeltfortzahlung), Urlaub je nach Einstellung
+      const md = c === 'K' ? 'plan' : (s.urlZ || 'avg');
+      const pc = md !== 'none' ? shiftOf({ov:{}, pattern:st.pattern}, key) : null, pt = pc && st.types[pc];
+      if (pt && pt.work){
+        const r = md === 'plan' ? splitShift(key, typeFor(st, key, pc), s) : refAvg(st, blockStart(st, key, c));
+        if (r){ for (const k of ['n', 'nc', 'so', 'ft', 'bes']) out.az[k] += r[k]; out.azDays++; }
+      }
+    }
+  }
+  return out;
+}
+function monthGross(st, y, m, H){
+  const s = st.settings, p = params(y), br = baseRate(s);
+  H = H || monthHours(st, y, m);
+  // Viele Arbeitgeber zahlen Zuschläge und schichtabhängige Zulagen erst mit dem Gehalt des Folgemonats
+  const Hz = +s.zLag ? monthHours(st, m === 1 ? y - 1 : y, m === 1 ? 12 : m - 1) : H;
+  const U = H.uez || {plus:0, minus:0}, Uz = Hz.uez || U;
+  // Stundenlohn mit Überstundenkonto: Plusstunden werden erst bezahlt, wenn sie frei genommen werden
+  const grund = s.payMode === 'hour' ? (H.h + (H.absH != null ? H.absH : H.abs * s.absenceH) - (s.uezMode === 'konto' ? U.plus - U.minus : 0)) * s.rate : s.monthly;
+  const items = [
+    {k:'n', l:'Nacht', h:Hz.n, pct:s.zNacht, legal:25, h3:Hz.n3, cap:p.capNacht},
+    {k:'nc', l:'Nacht 0–4 Uhr', h:Hz.nc, pct:s.zKern, legal:40, h3:Hz.nc, cap:p.capNacht},
+    {k:'so', l:'Sonntag', h:Hz.so, pct:s.zSo, legal:50, h3:Hz.so, cap:p.capSoFt},
+    {k:'ft', l:'Feiertag', h:Hz.ft, pct:s.zFt, legal:125, h3:Hz.ft, cap:p.capSoFt},
+    {k:'bes', l:'24.–26.12. & 1.5.', h:Hz.bes, pct:s.zBes, legal:150, h3:Hz.bes, cap:p.capSoFt}
+  ];
+  let zus = 0, tf = 0, svf = 0;
+  for (const it of items){
+    it.eur = it.h * it.pct / 100 * br;
+    const okPct = Math.min(it.pct, it.legal) / 100;
+    it.tf = it.h3 * okPct * Math.min(br, it.cap);
+    it.svf = it.h3 * okPct * Math.min(br, p.capSV);
+    zus += it.eur; tf += it.tf; svf += it.svf;
+  }
+  // Zulagen (Schicht-, Erschwernis-, Schmutz-, Feuerwehrzulage …): pro Monat, je Schicht, je Stunde oder in % vom Stundenlohn
+  const zl = [];
+  if (+s.zulage) zl.push({l:'Feste Zulagen', mode:'month', v:+s.zulage, n:0, hh:0, frei:false, eur:+s.zulage});
+  for (const z of (s.zul || [])){
+    const v = +z.v || 0; if (!v) continue;
+    const on = c => !z.types || !z.types.length || z.types.includes(c);
+    let n = 0, hh = 0;
+    for (const c of Object.keys(Hz.wc || {})) if (on(c)){ n += Hz.wc[c]; hh += Hz.ht[c] || 0; }
+    const eur = z.mode === 'shift' ? n * v : z.mode === 'hour' ? hh * v : z.mode === 'pct' ? hh * v / 100 * br : v;
+    if (eur) zl.push({l:z.n || 'Zulage', mode:z.mode || 'month', v, n, hh, frei:!!z.frei, eur});
+  }
+  // Vermögenswirksame Leistungen: Arbeitgeberzuschuss ist steuer- und beitragspflichtig
+  if (+s.vlAG) zl.push({l:'Vermögenswirksame Leistungen (Arbeitgeber)', mode:'month', v:+s.vlAG, n:0, hh:0, frei:false, eur:+s.vlAG});
+  const zul = zl.reduce((a, z) => a + z.eur, 0), zulFrei = zl.reduce((a, z) => a + (z.frei ? z.eur : 0), 0);
+  // Zuschläge an Urlaubs- und Krankheitstagen sind steuer- und beitragspflichtig (keine tatsächlich geleistete Arbeit)
+  const az = Hz.az || {}, azEur = [['n', s.zNacht], ['nc', s.zKern], ['so', s.zSo], ['ft', s.zFt], ['bes', s.zBes]].reduce((a, [k, pct]) => a + (az[k] || 0) * (+pct || 0) / 100 * br, 0);
+  // Ausgezahlte Überstunden: Grundvergütung (bei Monatsgehalt) plus Mehrarbeitszuschlag, steuer- und beitragspflichtig
+  const uezEur = s.uezMode === 'pay' ? Uz.plus * br * ((s.payMode === 'hour' ? 0 : 1) + (+s.uezPct || 0) / 100) : 0;
+  const brutto = grund + zus + zul + azEur + uezEur;
+  const bav = bavCalc(s, p);
+  return {H, Hz, br, grund, items, zus, tf: Math.min(tf, zus), svf: Math.min(svf, zus), zul, zl, zulFrei, brutto, bav, azEur, uezEur,
+    stPfl: brutto - Math.min(tf, zus) - zulFrei - bav.E + (bav.T - bav.taxFree), svPfl: brutto - Math.min(svf, zus) - zulFrei - bav.E + (bav.T - bav.svFree)};
+}
+// Betriebliche Altersvorsorge über Pensionsfonds, Pensionskasse, Direktversicherung (§ 3 Nr. 63 EStG):
+// steuerfrei bis 8 %, beitragsfrei bis 4 % der Beitragsbemessungsgrenze RV (Beiträge von Arbeitnehmer und Arbeitgeber zusammen)
+function bavCalc(s, p){
+  const E = +s.bavE || 0, svCap = p.bbgRV * 0.04, taxCap = p.bbgRV * 0.08, md = s.bavModel || 'std';
+  const A = md === 'own' ? (+s.bavAG || 0) : md === 'chemie' ? (478.57 + 134.98) / 12 + 0.13 * E : 0.15 * Math.min(E, svCap);
+  const T = E + A;
+  return {E, A, T, taxFree: Math.min(T, taxCap), svFree: Math.min(T, svCap), taxCap, svCap};
+}
+// Sonderzahlungen (sonstige Bezüge): einmalig in einem Monat oder jedes Jahr im selben Monat
+const SZT = [['weih', 'Weihnachtsgeld / Jahresleistung'], ['url', 'Urlaubsgeld'], ['m13', '13. Monatsgehalt'], ['bonus', 'Bonus / Prämie'], ['erfolg', 'Erfolgsbeteiligung'], ['jub', 'Jubiläumsgeld'], ['sonst', 'Sonstige Einmalzahlung']];
+const szName = t => (SZT.find(x => x[0] === t) || SZT[SZT.length - 1])[1];
+function szItems(st, y, m){
+  const ex = st.extra[y + '-' + pad(m)] || {}, out = [];
+  if (+ex.sz) out.push({k:'l', t:'sonst', eur:+ex.sz, rec:false});
+  (ex.items || []).forEach((x, i) => { if (+x.eur) out.push({k:'m:' + (x.id || i), t:x.t, eur:+x.eur, rec:false}); });
+  for (const x of (st.settings.szRec || [])) if (+x.m === m && +x.eur) out.push({k:'r:' + x.id, t:x.t, eur:+x.eur, rec:true});
+  return out;
+}
+function kvzFor(s, y){ return s.kvzY && s.kvzY[y] != null ? +s.kvzY[y] : +s.kvz; }
+function pkvAGZ(s, p){
+  const kvMax = (p.kv / 2 + p.zbAvg / 2) / 100 * p.bbgKV, pvMax = (s.land === 'SN' ? 1.3 : 1.8) / 100 * p.bbgKV;
+  return Math.min((+s.pkvKV || 0) / 2, kvMax) + Math.min((+s.pkvPV || 0) / 2, pvMax);
+}
+function taxOpts(s, y){
+  const k = s.pvKinder, p = params(y || 2026), pkv = s.kvType === 'pkv';
+  return {pkv, pkvBasis: (+s.pkvBasis > 0 ? +s.pkvBasis : +s.pkvKV || 0), pkvPV: +s.pkvPV || 0, pkvAGZ: pkv ? pkvAGZ(s, p) : 0,
+    stkl:+s.stkl, zkf:+s.zkf, kvz:kvzFor(s, y || 2026), kinderlos: k === 'kl23', pvAbschl: /^\d$/.test(k) ? Math.min(4, Math.max(0, +k - 1)) : 0,
+    sachsen: s.land === 'SN', kirche: !!s.kirche, kistSatz: (s.land === 'BY' || s.land === 'BW') ? 8 : 9, freibetrag: +s.freibetrag || 0};
+}
+function svSaetze(s, p){
+  const o = taxOpts(s, p.year);
+  return {kv: p.kv / 2 + o.kvz / 2, pv: (o.sachsen ? p.pvANsn : p.pvAN) + (o.kinderlos ? p.pvKL : 0) - o.pvAbschl * 0.25, rv: p.rvAN, av: p.avAN};
+}
+// Ganzes Jahr, Monat für Monat (für Sonderzahlungen und anteilige BBG)
+function yearCalc(st, y){
+  const s = st.settings, p = params(y), o = taxOpts(s, y), r = svSaetze(s, p);
+  const res = []; let cumKV = 0, cumRV = 0, cumSt = 0, cumSZ = 0; _refCache = new Map();
+  for (let m = 1; m <= 12; m++){
+    const g = monthGross(st, y, m);
+    const szL = szItems(st, y, m), sz = szL.reduce((a, x) => a + x.eur, 0);
+    // laufender Lohn (Vorsorgepauschale wie im amtlichen Programmablaufplan aus dem steuerpflichtigen Lohn)
+    const t = lstJahr(g.stPfl * 12, o, p);
+    cumSt += g.stPfl;
+    let lst = cents(t.st / 12), solz = cents(t.solz / 12), kist = cents(t.kist / 12);
+    // Sonderzahlung (Jahreslohnsteuer-Differenz)
+    let lstSZ = 0, solzSZ = 0, kistSZ = 0;
+    if (sz > 0){
+      // voraussichtlicher Jahreslohn: bisheriger laufender Lohn + dieser Monat für die restlichen Monate + frühere Sonderzahlungen (§ 39b Abs. 3 EStG)
+      const J = cumSt + g.stPfl * (12 - m) + cumSZ, t1 = lstJahr(J, o, p), t2 = lstJahr(J + sz, o, p);
+      lstSZ = Math.max(0, t2.st - t1.st); solzSZ = Math.max(0, t2.solz - t1.solz); kistSZ = Math.max(0, t2.kist - t1.kist);
+      cumSZ += sz;
+    }
+    const kvL = Math.min(g.svPfl, p.bbgKV), rvL = Math.min(g.svPfl, p.bbgRV);
+    cumKV += kvL; cumRV += rvL;
+    const kvSZ = Math.max(0, Math.min(sz, p.bbgKV * m - cumKV)), rvSZ = Math.max(0, Math.min(sz, p.bbgRV * m - cumRV));
+    cumKV += kvSZ; cumRV += rvSZ;
+    let kv = (kvL + kvSZ) * r.kv / 100, pv = (kvL + kvSZ) * r.pv / 100, agz = 0;
+    if (o.pkv){ kv = +s.pkvKV || 0; pv = +s.pkvPV || 0; agz = o.pkvAGZ; }
+    const rv = (rvL + rvSZ) * r.rv / 100, av = (rvL + rvSZ) * r.av / 100;
+    const steuer = lst + lstSZ, soli = solz + solzSZ, kirche = kist + kistSZ;
+    const brutto = g.brutto + sz;
+    const abz = steuer + soli + kirche + kv + pv + rv + av;
+    res.push({m, g, sz, szL, brutto, lst: steuer, solz: soli, kist: kirche, kv, pv, rv, av, agz, abz, netto: brutto - abz - g.bav.E + agz});
+  }
+  _refCache = null;
+  return {p, months: res, rates: r};
+}
+
+if (typeof module !== 'undefined') module.exports = {kvzFor, pkvAGZ, taxOpts, typeFor, params, tarif, mst56, lstJahr, holidays, easter, splitShift, shiftOf, monthHours, monthGross, yearCalc, dayCat, LAENDER, addDays, ds};
+
+// ===== Stammdaten: Krankenkassen und Schulferien (jährlich zu aktualisieren) =====
+// Zusatzbeiträge 2026 (GKV-Spitzenverband/Kassen); z27 = für 2027 angekündigt (Stand 11.12.2026), sonst null
+const KASSEN = [
+  ['aokbw','AOK Baden-Württemberg',2.99,null],['aokby','AOK Bayern',2.69,null],['aokhb','AOK Bremen/Bremerhaven',3.29,null],
+  ['aokhe','AOK Hessen',2.98,null],['aokni','AOK Niedersachsen',2.98,null],['aokno','AOK Nordost',3.50,null],
+  ['aoknw','AOK NordWest',2.99,null],['aokplus','AOK PLUS (Sachsen, Thüringen)',3.10,null],['aokrh','AOK Rheinland/Hamburg',3.29,null],
+  ['aokrps','AOK Rheinland-Pfalz/Saarland',2.47,null],['aokst','AOK Sachsen-Anhalt',2.89,2.89],['audi','Audi BKK',2.60,null],
+  ['bahn','BAHN-BKK',3.65,null],['barmer','BARMER',3.29,3.29],['bergische','BERGISCHE Krankenkasse',3.79,null],
+  ['bertelsmann','Bertelsmann BKK',3.20,null],['big','BIG direkt gesund',3.69,null],['akzo','BKK Akzo Nobel Bayern',3.39,null],
+  ['fabercastell','BKK Faber-Castell & Partner',2.48,null],['firmus','BKK firmus',2.18,2.18],['gildemeister','BKK Gildemeister Seidensticker',3.40,null],
+  ['linde','BKK Linde',2.99,null],['mkk','BKK mkk',3.50,null],['pfalz','BKK Pfalz',3.90,null],['provita','BKK ProVita',3.79,null],
+  ['public','BKK Public',2.50,null],['verbundplus','BKK VerbundPlus',3.89,null],['bkk24','BKK24',4.39,null],['bmw','BMW BKK',3.90,null],
+  ['bosch','Bosch BKK',3.18,null],['conti','Continentale BKK',3.33,null],['dak','DAK-Gesundheit',3.20,3.20],['debeka','Debeka BKK',3.25,null],
+  ['energie','energie-BKK',3.98,null],['hek','HEK – Hanseatische Krankenkasse',2.89,null],['heimat','Heimat Krankenkasse',3.90,null],
+  ['hkk','hkk Krankenkasse',2.59,null],['ikkbb','IKK Brandenburg und Berlin',4.35,null],['ikkclassic','IKK classic',3.85,3.85],
+  ['ikkinno','IKK – Die Innovationskasse',4.30,null],['ikkgp','IKK gesund plus',3.39,3.39],['ikksw','IKK Südwest',3.25,null],
+  ['kkh','KKH Kaufmännische Krankenkasse',3.78,null],['knappschaft','KNAPPSCHAFT',4.30,null],['mhplus','mhplus Krankenkasse',3.86,null],
+  ['mobil','Mobil Krankenkasse',3.89,null],['novitas','Novitas BKK',3.60,null],['pronova','pronova BKK',3.70,3.60],
+  ['rv','R+V BKK',3.49,null],['salus','Salus BKK',3.29,null],['sbk','SBK Siemens-Betriebskrankenkasse',3.80,null],
+  ['securvita','SECURVITA Krankenkasse',3.90,null],['skd','SKD BKK',2.98,null],['tk','Techniker Krankenkasse (TK)',2.69,2.69],
+  ['tui','TUI BKK',2.50,null],['viactiv','VIACTIV Krankenkasse',4.19,null],['vivida','vivida bkk',3.79,null],['wmf','WMF BKK',2.85,null],
+  ['zf','ZF BKK',3.40,null]
+];
+// Schulferien laut KMK/Ländern: [Art, erster Tag, letzter Tag]. W Winter, O Ostern/Frühjahr, P Pfingsten, S Sommer, H Herbst, X Weihnachten
+const FERIEN_VON = '2026-02-01', FERIEN_BIS = '2028-01-11';
+const FERIEN = {
+  BW:'O260330-260411 P260526-260605 S260730-260912 H261026-261031 X261223-270109 O270325-270325 O270330-270403 P270518-270529 S270729-270911 H271102-271106 X271223-280108',
+  BY:'W260216-260220 O260330-260410 P260526-260605 S260803-260914 H261102-261106 X261224-270108 W270208-270212 O270322-270402 P270518-270528 S270802-270913 H271102-271105 X271224-280107',
+  BE:'W260202-260207 O260330-260410 P260515-260515 P260526-260526 S260709-260822 H261019-261031 X261223-270102 W270201-270206 O270322-270402 P270507-270507 P270518-270519 S270701-270814 H271011-271023 X271222-271231',
+  BB:'W260202-260207 O260330-260410 P260515-260515 P260526-260526 S260709-260822 H261019-261030 X261223-270102 W270201-270206 O270322-270403 P270518-270518 S270701-270814 H271011-271023 X271223-271231',
+  HB:'W260202-260203 O260323-260407 P260515-260515 P260526-260526 S260702-260812 H261012-261024 X261223-270109 W270201-270202 O270322-270403 P270507-270507 P270518-270518 S270708-270818 H271018-271030 X271223-280108',
+  HH:'W260130-260130 O260302-260313 P260511-260515 S260709-260819 H261019-261030 X261221-270101 W270129-270129 O270301-270312 P270507-270514 S270701-270811 H271011-271022 X271220-271231',
+  HE:'O260330-260410 S260629-260807 H261005-261017 X261223-270112 O270322-270402 S270628-270806 H271004-271016 X271223-280111',
+  MV:'W260209-260220 O260330-260408 P260515-260515 P260522-260526 S260713-260822 H261015-261024 X261221-270102 W270208-270219 O270324-270402 P270507-270507 P270514-270518 S270705-270814 H271014-271023 X271222-280104',
+  NI:'W260202-260203 O260323-260407 P260515-260515 P260526-260526 S260702-260812 H261012-261024 X261223-270109 W270201-270202 O270322-270403 P270507-270507 P270518-270518 S270708-270818 H271016-271030 X271223-280108',
+  NW:'O260330-260411 P260526-260526 S260720-260901 H261017-261031 X261223-270106 O270322-270403 P270518-270518 S270719-270831 H271023-271106 X271224-280108',
+  RP:'O260330-260410 S260629-260807 H261005-261016 X261223-270108 O270322-270402 S270628-270806 H271004-271015 X271223-280107',
+  SL:'W260216-260220 O260407-260417 S260629-260807 H261005-261016 X261221-261231 W270208-270212 O270330-270409 S270628-270806 H271004-271015 X271220-271231',
+  SN:'W260209-260221 O260403-260410 P260515-260515 S260704-260814 H261012-261024 X261223-270102 W270208-270219 O270326-270402 P270507-270507 P270515-270518 S270710-270820 H271011-271023 X271223-280101',
+  ST:'W260131-260206 O260330-260404 P260526-260529 S260704-260814 H261019-261030 X261221-270102 W270201-270206 O270322-270327 P270515-270522 S270710-270820 H271018-271023 X271220-271231',
+  SH:'O260326-260410 P260515-260515 S260704-260815 H261012-261024 X261221-270106 O270330-270410 P270507-270507 S270703-270814 H271011-271023 X271223-280108',
+  TH:'W260216-260221 O260407-260417 P260515-260515 S260704-260814 H261012-261024 X261223-270102 W270201-270206 O270322-270403 P270507-270507 S270710-270820 H271009-271023 X271223-271231'
+};
+const FERIEN_NAME = {W:'Winterferien', O:'Osterferien', P:'Pfingstferien', S:'Sommerferien', H:'Herbstferien', X:'Weihnachtsferien'};
+
+</script>
+<script>
+// Ansicht eines geteilten Schichtplans auf der Webseite (plan.html).
+// Der Plan steckt im Link hinter dem „#“. Dieser Teil wird beim Aufruf nicht an den Server übertragen;
+// alles wird hier im Browser entschlüsselt und angezeigt. Nichts wird gespeichert oder verschickt.
+(function(){
+  var $ = function(s){ return document.querySelector(s); };
+  var PLAY = 'https://play.google.com/store/apps/details?id=de.schichtplan.rechner';
+  var MONN = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  var WDS = ['Mo','Di','Mi','Do','Fr','Sa','So'], WDL = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+  var esc = function(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var now = new Date(), TODAY = ds(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  var cur = {y: now.getFullYear(), m: now.getMonth() + 1}, st = null, D = null, showFer = false;
+
+  function unb64u(s){ s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  async function unpack(code){
+    var u = unb64u(code.slice(1));
+    if (code[0] === 'z') u = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    return JSON.parse(new TextDecoder().decode(u));
+  }
+  function fail(t){ $('#pv').innerHTML = '<div class="card"><p><b>' + esc(t) + '</b></p><p>Lass dir den Link noch einmal schicken und öffne ihn vollständig.</p></div>'; }
+
+  function ferien(land){
+    if (typeof FERIEN === 'undefined' || !FERIEN[land]) return [];
+    var x = function(s){ return '20' + s.slice(0, 2) + '-' + s.slice(2, 4) + '-' + s.slice(4, 6); };
+    return FERIEN[land].split(' ').filter(Boolean).map(function(t){ return {n: FERIEN_NAME[t[0]], a: x(t.slice(1, 7)), b: x(t.slice(8, 14))}; });
+  }
+  function day(key){
+    var c = shiftOf(st, key), t = c && st.types[c];
+    if (!t || c === 'X') return null;
+    return {c: c, t: t, tt: t.work ? typeFor(st, key, c) : null};
+  }
+  function line(key){ var r = day(key); return r ? esc(r.t.n) + (r.tt ? ' ' + esc(r.tt.s) + '–' + esc(r.tt.e) : '') : 'frei'; }
+  function cStyle(t){ return t.c ? '--c:' + t.c + ';--tc:' + (t.tc || '#1a1406') : ''; }
+
+  function render(){
+    var y = cur.y, m = cur.m, H = holidays(y, D.l || 'NW', {mariae: true}), F = showFer ? ferien(D.fl || D.l) : [];
+    $('#pvT').textContent = MONN[m - 1] + ' ' + y;
+    var off = (new Date(y, m - 1, 1).getDay() + 6) % 7, h = WDS.map(function(w){ return '<div class="wd">' + w + '</div>'; }).join('');
+    h += '<div></div>'.repeat(off);
+    for (var d = 1; d <= dim(y, m); d++){
+      var key = ds(y, m, d), r = day(key), hol = H[key], fe = F.some(function(f){ return key >= f.a && key <= f.b; });
+      var cls = 'd' + (r ? '' : ' free') + (key === TODAY ? ' today' : '') + (hol ? ' hol' : '') + (fe ? ' fe' : '');
+      var lab = d + '. ' + MONN[m - 1] + ': ' + (r ? r.t.n + (r.tt ? ' ' + r.tt.s + ' bis ' + r.tt.e : '') : 'frei') + (hol ? ', ' + hol.n : '');
+      h += '<div class="' + cls + '" style="' + (r ? cStyle(r.t) : '') + '" title="' + esc(lab) + '" aria-label="' + esc(lab) + '"><span class="n">' + d + '</span><b>' + (r ? esc(r.t.k || r.c) : '') + '</b>' + (r && r.tt ? '<small>' + esc(r.tt.s) + '</small>' : '') + (hol ? '<i></i>' : '') + '</div>';
+    }
+    $('#pvCal').innerHTML = h;
+    var items = Object.keys(H).filter(function(k){ return k.slice(0, 7) === ds(y, m, 1).slice(0, 7); }).map(function(k){ return '<li>' + (+k.slice(8)) + '. ' + MONN[m - 1].slice(0, 3) + '.: ' + esc(H[k].n) + '</li>'; });
+    $('#pvHol').innerHTML = items.length ? '<p class="mute">Feiertage (' + esc(LAENDER[D.l] || '') + '):</p><ul>' + items.join('') + '</ul>' : '';
+  }
+
+  function init(d){
+    if (!d || d.v !== 1 || !d.t) return fail('Dieser Link passt nicht zu dieser Seite.');
+    D = d;
+    var types = {X: {n: 'Frei', k: '–', work: false}};
+    Object.keys(d.t).forEach(function(c){ var a = d.t[c]; types[c] = {k: a[0], n: a[1], c: a[2], tc: a[3], work: !!a[4], s: a[5], e: a[6]}; });
+    var tov = {}; Object.keys(d.tv || {}).forEach(function(k){ tov[k] = {s: d.tv[k][0], e: d.tv[k][1]}; });
+    st = {types: types, pattern: d.p ? {start: d.p[0], seq: d.p[1]} : null, ov: d.o || {}, tov: tov, bring: {}};
+    var name = d.n || 'jemandem', at = new Date(d.at || 0);
+    document.title = 'Schichtplan von ' + name;
+    var tm = addDays(TODAY, 1), android = /Android/i.test(navigator.userAgent);
+    var legend = Object.keys(types).filter(function(c){ return c !== 'X'; }).map(function(c){ var t = types[c]; return '<span class="chip" style="' + cStyle(t) + '"><b>' + esc(t.k || c) + '</b>' + esc(t.n) + (t.work && t.s ? ' ' + esc(t.s) + '–' + esc(t.e) : '') + '</span>'; }).join('');
+    var fer = ferien(d.fl || d.l).length;
+    $('#pv').innerHTML =
+      '<h1>Schichtplan von ' + esc(name) + '</h1>' +
+      '<p class="mute">Stand: ' + at.toLocaleDateString('de-DE') + ', ' + at.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) + ' Uhr. Ändert sich der Plan, bekommst du einen neuen Link.</p>' +
+      '<div class="card now"><div><span class="mute">Heute</span><b>' + line(TODAY) + '</b></div><div><span class="mute">Morgen</span><b>' + line(tm) + '</b></div></div>' +
+      '<div class="bar"><button id="pvP" aria-label="Vorheriger Monat">‹</button><h2 id="pvT"></h2><button id="pvN" aria-label="Nächster Monat">›</button></div>' +
+      '<div class="tools"><button id="pvToday">Heute</button>' + (fer ? '<label><input type="checkbox" id="pvFer"> Schulferien ' + esc(LAENDER[d.fl || d.l] || '') + '</label>' : '') + '</div>' +
+      '<div class="cal" id="pvCal"></div>' +
+      '<div class="legend">' + legend + '</div>' +
+      '<div id="pvHol"></div>' +
+      '<div class="card">' +
+        (android ? '<p><b>Du hast den Schichtplaner auf dem Handy?</b> Dann siehst du den Plan von ' + esc(name) + ' auch direkt in deinem Kalender.</p><p><a class="btn" href="intent://plan?d=' + location.hash.slice(1) + '#Intent;scheme=schichtplaner;S.browser_fallback_url=' + encodeURIComponent(PLAY) + ';end">In der App öffnen</a></p>' : '') +
+        '<p>' + (android ? 'Noch keine App? ' : '') + 'Den eigenen Schichtplan mit Gehaltsrechner gibt es als App „Schichtplaner &amp; Gehaltsrechner“' + (android ? ' bei <a href="' + PLAY + '">Google Play</a>' : '') + '.</p>' +
+      '</div>' +
+      '<p class="mute small">Der Plan steht nur in deinem Link. Diese Seite zeigt ihn in deinem Browser an und speichert nichts. Tipp: Setz dir ein Lesezeichen, dann findest du ihn schnell wieder.</p>';
+    $('#pvP').onclick = function(){ cur.m--; if (cur.m < 1){ cur.m = 12; cur.y--; } render(); };
+    $('#pvN').onclick = function(){ cur.m++; if (cur.m > 12){ cur.m = 1; cur.y++; } render(); };
+    $('#pvToday').onclick = function(){ cur = {y: now.getFullYear(), m: now.getMonth() + 1}; render(); };
+    if ($('#pvFer')) $('#pvFer').onchange = function(e){ showFer = e.target.checked; render(); };
+    var x0 = null;
+    $('#pvCal').addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, {passive: true});
+    $('#pvCal').addEventListener('touchend', function(e){ if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) (dx < 0 ? $('#pvN') : $('#pvP')).click(); }, {passive: true});
+    render();
+  }
+
+  var m = /^#([zj][A-Za-z0-9_-]{8,})$/.exec(location.hash);
+  if (!m) return fail('Dieser Link enthält keinen Schichtplan.');
+  if (m[1][0] === 'z' && typeof DecompressionStream !== 'function') return fail('Dein Browser ist zu alt für diese Seite. Öffne den Link bitte in einem aktuellen Chrome, Safari oder Firefox.');
+  unpack(m[1]).then(init).catch(function(){ fail('Der Link ist unvollständig.'); });
+  window.addEventListener('hashchange', function(){ location.reload(); });
+})();
+
+</script>
+<footer>© 2026 Jörg Stöber · <a href="datenschutz.html">Datenschutz</a> · <a href="impressum.html">Impressum</a></footer>
+</main>
+</body>
+</html>
