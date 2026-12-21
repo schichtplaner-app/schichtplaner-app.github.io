@@ -7,6 +7,8 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Ein geteilter Schichtplan aus der App Schichtplaner & Gehaltsrechner.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--bg:#f7f4ef;--card:#fff;--ink:#1f1b17;--mute:#6f675f;--line:#e4ded5;--acc:#c8371e}
 @media (prefers-color-scheme:dark){:root{--bg:#1c1a17;--card:#262320;--ink:#f1ece5;--mute:#a39b91;--line:#3a3530;--acc:#ff7a5c}}
@@ -14,7 +16,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:760px;margin:0 auto;padding:28px 20px 48px}
 header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
-header .logo{width:52px;height:52px;border-radius:14px;background:var(--acc);display:grid;place-items:center;color:#fff;font-weight:800;font-size:24px}
+header .logo{width:52px;height:52px;border-radius:14px;overflow:hidden;display:block;flex:none}header .logo img{width:100%;height:100%;display:block}
 header a{color:inherit;text-decoration:none}
 header b{font-size:20px;display:block;line-height:1.2}
 header small{color:var(--mute)}
@@ -33,7 +35,7 @@ footer a{color:var(--mute)}
 </head>
 <body>
 <main>
-<header><a href="index.html" class="logo" aria-hidden="true">S</a><a href="index.html"><b>Schichtplaner &amp; Gehaltsrechner</b><small>Schichtkalender mit Brutto-Netto-Rechner</small></a></header>
+<header><a href="index.html" class="logo" aria-hidden="true" tabindex="-1"><img src="icon-192.png" alt="" width="52" height="52"></a><a href="index.html"><b>Schichtplaner &amp; Gehaltsrechner</b><small>Schichtkalender mit Brutto-Netto-Rechner</small></a></header>
 <nav aria-label="Seiten"><a href="index.html">Start</a><a href="support.html">Hilfe &amp; Kontakt</a><a href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></nav>
 <style>
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
@@ -138,8 +140,11 @@ function lstJahr(re4, o, p){
   const vspHB = Math.min(vspKVPV + vspAV, 1900);
   const vsp = Math.ceil(Math.max(vspR + vspKVPV, vspR + vspHB) - 1e-9);
   const zve = Math.max(0, re4 - anp - sap - efa - vsp - (o.freibetrag || 0));
-  const st = taxForZve(zve, stkl, p);
-  const jbmg = (o.zkf > 0 && stkl < 5) ? taxForZve(Math.max(0, zve - kfb), stkl, p) : st;
+  let st = taxForZve(zve, stkl, p);
+  let jbmg = (o.zkf > 0 && stkl < 5) ? taxForZve(Math.max(0, zve - kfb), stkl, p) : st;
+  // Faktorverfahren (Steuerklasse IV mit Faktor, § 39f EStG): Lohnsteuer und Bemessungsgrundlage für Soli/Kirchensteuer mal Faktor, auf volle Euro abgerundet
+  const f = stkl === 4 && o.faktor > 0 && o.faktor < 1 ? o.faktor : 1;
+  if (f < 1){ st = Math.floor(st * f); jbmg = Math.floor(jbmg * f); }
   const frei = p.solz * kz;
   const solz = jbmg <= frei ? 0 : Math.min(jbmg * 0.055, (jbmg - frei) * 0.119);
   const kist = o.kirche ? jbmg * o.kistSatz / 100 : 0;
@@ -244,6 +249,8 @@ function typeFor(st, d, c){
 // Bringeschicht: eingebaute „Bringe“ oder eigene Schicht mit Häkchen bzw. „Bringe“ im Namen. Zählt nie als Überstunde.
 const isBringe = (t, k) => !!t && (k === 'B' || t.br === true || (t.br === undefined && /bringe/i.test(t.n || '')));
 // Bringeschicht an einem Tag: Schichtart ist eine Bringeschicht oder der Tag hat den Schalter „Bringeschicht“
+// Geplante Schicht eines Tages für Zuschläge an freien/bezahlten Tagen: die ersetzte eingetragene Schicht (z. B. Bringeschicht, Tausch), sonst der Schichtplan
+const planOf = (st, d) => { const w = st.was && st.was[d]; return w && st.types[w] && st.types[w].work ? w : shiftOf({ov:{}, pattern:st.pattern}, d); };
 const isBringeDay = (st, d, c) => { const t = c && st.types[c]; return !!(t && t.work && (isBringe(t, c) || (st.bring && st.bring[d]))); };
 function shiftOf(st, d){
   if (st.ov[d] !== undefined) return st.ov[d] || null;
@@ -289,7 +296,7 @@ function monthHours(st, y, m){
   // Überstunden: Schicht an einem freien Tag zählt voll, längere/kürzere Zeiten als Plus/Minus, „Überstunden frei“ als Minus. Bringeschichten zählen nicht.
   const uezOn = s.uezMode === 'konto' || s.uezMode === 'pay', planSt = {ov:{}, pattern:st.pattern};
   out.uez = {plus:0, minus:0, aH:0, aDays:0, days:[]};
-  out.absH = 0;
+  out.absH = 0; out.azHolAvg = 0;
   for (let d = 1; d <= dim(y, m); d++){
     const key = ds(y, m, d), c = shiftOf(st, key); if (!c) continue;
     out.cnt[c] = (out.cnt[c] || 0) + 1;
@@ -297,26 +304,28 @@ function monthHours(st, y, m){
     let wh = 0;
     if (t.work){ const r = splitShift(key, t, s); wh = r.h; out.days++; for (const k of ['h','n','n3','nc','so','ft','bes']) out[k] += r[k]; out.wc[c] = (out.wc[c] || 0) + 1; out.ht[c] = (out.ht[c] || 0) + r.h; }
     if (uezOn && (c === 'A' || (t.work && !isBringeDay(st, key, c)))){
-      const pc = shiftOf(planSt, key), pt = pc && st.types[pc], ph = pt && pt.work ? shiftH(c === 'A' ? typeFor(st, key, pc) : pt) : 0; // frei: Länge der geplanten Schicht an diesem Tag
+      const pc = c === 'A' ? planOf(st, key) : shiftOf(planSt, key), pt = pc && st.types[pc], ph = pt && pt.work ? shiftH(c === 'A' ? typeFor(st, key, pc) : pt) : 0; // frei: Länge der geplanten Schicht an diesem Tag
       const dlt = c === 'A' ? -ph : wh - ph, why = c === 'A' ? 'frei' : !ph ? 'extra' : dlt > 0 ? 'länger' : 'kürzer';
       if (c === 'A' && ph){ out.uez.aH += ph; out.uez.aDays++; }
       if (Math.abs(dlt) > 0.01){ if (dlt > 0) out.uez.plus += dlt; else out.uez.minus -= dlt; out.uez.days.push({d:key, h:dlt, why, c}); }
     }
     if (!t.work && c === 'A'){
       // Zuschläge an freien Überstunden-Tagen nur, wenn der Betrieb sie zahlt
-      const pc = s.uezAZ === 'plan' ? shiftOf(planSt, key) : null, pt = pc && st.types[pc];
+      const pc = s.uezAZ === 'plan' ? planOf(st, key) : null, pt = pc && st.types[pc];
       if (pt && pt.work){ const r = splitShift(key, typeFor(st, key, pc), s); for (const k of ['n', 'nc', 'so', 'ft', 'bes']) out.az[k] += r[k]; out.azDays++; }
     }
     else if (t.paid){
       out.abs++;
       // Bezahlte Stunden bei Stundenlohn: Länge der geplanten Schicht (z. B. 5 Std. bei Teilzeit), sonst der Wert aus dem Profil
-      { const qc = shiftOf(planSt, key), qt = qc && st.types[qc]; out.absH += qt && qt.work ? shiftH(typeFor(st, key, qc)) : (+s.absenceH || 0); }
+      { const qc = planOf(st, key), qt = qc && st.types[qc]; out.absH += qt && qt.work ? shiftH(typeFor(st, key, qc)) : (+s.absenceH || 0); }
       // Zuschläge an Urlaubs-/Krankheitstagen: Krankheit nach geplanter Schicht (Entgeltfortzahlung), Urlaub je nach Einstellung
       const md = c === 'K' ? 'plan' : (s.urlZ || 'avg');
-      const pc = md !== 'none' ? shiftOf({ov:{}, pattern:st.pattern}, key) : null, pt = pc && st.types[pc];
+      const pc = md !== 'none' ? planOf(st, key) : null, pt = pc && st.types[pc];
       if (pt && pt.work){
         const r = md === 'plan' ? splitShift(key, typeFor(st, key, pc), s) : refAvg(st, blockStart(st, key, c));
         if (r){ for (const k of ['n', 'nc', 'so', 'ft', 'bes']) out.az[k] += r[k]; out.azDays++; }
+        // Urlaub auf einer geplanten Schicht am Feiertag, aber Zuschläge nur nach Durchschnitt: Hinweis in der Abrechnung
+        if (md === 'avg'){ const q = splitShift(key, typeFor(st, key, pc), s); if (q.ft + q.bes > 0) out.azHolAvg++; }
       }
     }
   }
@@ -391,11 +400,13 @@ function pkvAGZ(s, p){
   const kvMax = (p.kv / 2 + p.zbAvg / 2) / 100 * p.bbgKV, pvMax = (s.land === 'SN' ? 1.3 : 1.8) / 100 * p.bbgKV;
   return Math.min((+s.pkvKV || 0) / 2, kvMax) + Math.min((+s.pkvPV || 0) / 2, pvMax);
 }
+// Faktor für Steuerklasse IV (Faktorverfahren), 0 = ohne Faktor
+function faktorOf(s){ const f = +s.faktor || 0; return +s.stkl === 4 && f > 0 && f < 1 ? Math.round(f * 1000) / 1000 : 0; }
 function taxOpts(s, y){
   const k = s.pvKinder, p = params(y || 2026), pkv = s.kvType === 'pkv';
   return {pkv, pkvBasis: (+s.pkvBasis > 0 ? +s.pkvBasis : +s.pkvKV || 0), pkvPV: +s.pkvPV || 0, pkvAGZ: pkv ? pkvAGZ(s, p) : 0,
     stkl:+s.stkl, zkf:+s.zkf, kvz:kvzFor(s, y || 2026), kinderlos: k === 'kl23', pvAbschl: /^\d$/.test(k) ? Math.min(4, Math.max(0, +k - 1)) : 0,
-    sachsen: s.land === 'SN', kirche: !!s.kirche, kistSatz: (s.land === 'BY' || s.land === 'BW') ? 8 : 9, freibetrag: +s.freibetrag || 0};
+    faktor: faktorOf(s), sachsen: s.land === 'SN', kirche: !!s.kirche, kistSatz: (s.land === 'BY' || s.land === 'BW') ? 8 : 9, freibetrag: +s.freibetrag || 0};
 }
 function svSaetze(s, p){
   const o = taxOpts(s, p.year);

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Start – Schichtplaner &amp; Gehaltsrechner</title>
 <meta name="description" content="Schichtkalender und Gehaltsrechner für Schichtarbeiter. Alle Daten bleiben auf dem Gerät.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--bg:#f7f4ef;--card:#fff;--ink:#1f1b17;--mute:#6f675f;--line:#e4ded5;--acc:#c8371e}
 @media (prefers-color-scheme:dark){:root{--bg:#1c1a17;--card:#262320;--ink:#f1ece5;--mute:#a39b91;--line:#3a3530;--acc:#ff7a5c}}
@@ -12,7 +14,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:760px;margin:0 auto;padding:28px 20px 48px}
 header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
-header .logo{width:52px;height:52px;border-radius:14px;background:var(--acc);display:grid;place-items:center;color:#fff;font-weight:800;font-size:24px}
+header .logo{width:52px;height:52px;border-radius:14px;overflow:hidden;display:block;flex:none}header .logo img{width:100%;height:100%;display:block}
 header a{color:inherit;text-decoration:none}
 header b{font-size:20px;display:block;line-height:1.2}
 header small{color:var(--mute)}
@@ -31,7 +33,7 @@ footer a{color:var(--mute)}
 </head>
 <body>
 <main>
-<header><a href="index.html" class="logo" aria-hidden="true">S</a><a href="index.html"><b>Schichtplaner &amp; Gehaltsrechner</b><small>Schichtkalender mit Brutto-Netto-Rechner</small></a></header>
+<header><a href="index.html" class="logo" aria-hidden="true" tabindex="-1"><img src="icon-192.png" alt="" width="52" height="52"></a><a href="index.html"><b>Schichtplaner &amp; Gehaltsrechner</b><small>Schichtkalender mit Brutto-Netto-Rechner</small></a></header>
 <nav aria-label="Seiten"><a href="index.html" aria-current=page>Start</a><a href="support.html">Hilfe &amp; Kontakt</a><a href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></nav>
 <h1>Dein Schichtplan und dein Gehalt in einer App</h1>
 <p>Der Schichtplaner zeigt dir deinen Schichtrhythmus für Jahre im Voraus und rechnet aus, was am Monatsende übrig bleibt, mit Nacht-, Sonntags- und Feiertagszuschlägen, Lohnsteuer und Sozialversicherung.</p>
