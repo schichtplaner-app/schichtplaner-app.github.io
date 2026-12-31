@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anleitung – Schichtplaner &amp; Gehaltsrechner</title>
+<meta name="description" content="So richtest du den Schichtplaner ein: Schichtsystem, Kalender, Urlaub, Gehalt, Widget und mehr.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#f7f4ef;--card:#fff;--ink:#1f1b17;--mute:#6f675f;--line:#e4ded5;--acc:#c8371e}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1a17;--card:#262320;--ink:#f1ece5;--mute:#a39b91;--line:#3a3530;--acc:#ff7a5c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 20px 48px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+header .logo{width:52px;height:52px;border-radius:14px;overflow:hidden;display:block;flex:none}header .logo img{width:100%;height:100%;display:block}
+header a{color:inherit;text-decoration:none}
+header b{font-size:20px;display:block;line-height:1.2}
+header small{color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 22px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none}
+nav a[aria-current]{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:16px 0}
+h1{font-size:28px;line-height:1.25;margin:8px 0 12px}
+h2{font-size:21px;margin:26px 0 8px}
+h4{font-size:17px;margin:22px 0 4px}
+a{color:var(--acc)}
+ul{padding-left:22px}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer a{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<header><a href="index.html" class="logo" aria-hidden="true" tabindex="-1"><img src="icon-192.png" alt="" width="52" height="52"></a><a href="index.html"><b>Schichtplaner &amp; Gehaltsrechner</b><small>Schichtkalender mit Brutto-Netto-Rechner</small></a></header>
+<nav aria-label="Seiten"><a href="index.html">Start</a><a href="anleitung.html" aria-current=page>Anleitung</a><a href="support.html">Hilfe &amp; Kontakt</a><a href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></nav>
+<style>
+.toc{columns:2;column-gap:24px;margin:0;padding-left:22px}.toc li{margin:2px 0}
+.st{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:6px 26px;align-items:start;padding:26px 0;border-top:1px solid var(--line)}
+.st h2{margin:0 0 8px;grid-column:1/-1}.st p{margin:0 0 10px}.st ol,.st ul{margin:0 0 10px}.st li{margin:4px 0}
+.st img{width:210px;height:auto;display:block;border-radius:20px;border:1px solid var(--line);background:#e7e2db}
+.tag{display:inline-block;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:2px 10px;margin:0 0 10px}
+@media(max-width:560px){.toc{columns:1}.st{grid-template-columns:1fr}.st img{width:min(240px,70vw);margin:4px 0 0}}
+</style>
+<h1>Anleitung: Schichtplaner einrichten</h1>
+<p>In ein paar Minuten steht dein Kalender. Du kannst jeden Schritt später im Profil ändern.</p>
+<div class="card"><ul class="toc"><li><a href="#system">Schichtsystem wählen</a></li><li><a href="#rhythmus">Rhythmus und Starttermin</a></li><li><a href="#kalender">Tage ändern und eintragen</a></li><li><a href="#urlaub">Urlaub eintragen</a></li><li><a href="#handykalender">Handy-Kalender verbinden</a></li><li><a href="#gehalt">Gehalt berechnen</a></li><li><a href="#teilen">Plan teilen</a></li><li><a href="#widget">Widget auf den Startbildschirm</a></li><li><a href="#sicherung">Neues Handy? Erst sichern</a></li></ul></div>
+<section class="st" id="system"><h2>Schichtsystem wählen</h2><div><p>Beim ersten Start fragt die App nach deinem Schichtsystem, zum Beispiel 5-Schicht, 4-Schicht oder 12 Stunden.</p>
+<ul><li>Dein System ist nicht dabei? Nimm „Eigener Rhythmus“ und stell die Folge selbst zusammen.</li><li>Du arbeitest ohne festes Muster? Nimm „Kein fester Rhythmus“ und trag deine Schichten einzeln ein.</li><li>Bringeschichten sind Pflichtschichten zusätzlich zum Rhythmus. Kennst du das nicht, tippe auf „Nein“.</li></ul></div><img src="anleitung/system.jpg" alt="Auswahl des Schichtsystems beim ersten Start" width="420" height="717" loading="lazy"></section>
+<section class="st" id="rhythmus"><h2>Rhythmus und Starttermin</h2><div><ol><li>Wähle die Folge, die zu deinem Schichtplan passt.</li><li>Trag bei „Erster Tag der Folge“ ein, an welchem Tag dein Rhythmus beginnt.</li><li>Vergleiche die Vorschau mit deinem echten Plan. Passt sie noch nicht, verschiebst du sie mit „1 Tag früher“ und „1 Tag später“.</li><li>Tippe auf „Weiter“. Der Rhythmus gilt dann für alle Jahre.</li></ol>
+<p>Danach prüfst du noch die Uhrzeiten deiner Schichten und wählst dein Bundesland für die Feiertage. Fertig ist dein Kalender.</p></div><img src="anleitung/start.jpg" alt="Erster Tag der Folge und Vorschau der nächsten zwei Wochen" width="420" height="717" loading="lazy"></section>
+<section class="st" id="kalender"><h2>Tage ändern und eintragen</h2><div><ul><li><b>Ein Tag:</b> Tippe auf den Tag. Dort änderst du die Schicht oder trägst Krankheit, Termine und Notizen ein.</li><li><b>Mehrere Tage:</b> Tippe auf „Eintragen“, wähle die Schicht und dann die Tage.</li></ul></div><img src="anleitung/monat.jpg" alt="Monatskalender mit Früh-, Spät- und Nachtschichten" width="420" height="717" loading="lazy"></section>
+<section class="st" id="urlaub"><h2>Urlaub eintragen</h2><div><p>Im Reiter „Urlaub“ trägst du deinen Urlaub mit „Von“ und „Bis“ ein. Die App zählt nur die Tage, an denen du Schicht hättest.</p>
+<p>Den Resturlaub, Teilzeittage und Überstunden siehst du in der Vollversion. In den ersten 7 Tagen kannst du alles ausprobieren.</p></div><img src="anleitung/urlaub.jpg" alt="Urlaub mit Von und Bis eintragen" width="420" height="717" loading="lazy"></section>
+<section class="st" id="handykalender"><h2>Handy-Kalender verbinden</h2><div><span class="tag">Vollversion, in den ersten 7 Tagen gratis</span><p>Das geht im Profil unter „Termine und Kalender“, zum Beispiel mit dem Kalender von Apple oder Google.</p>
+<ul><li><b>Termine anzeigen:</b> Arzttermin oder Geburtstag stehen direkt bei deinen Schichten.</li><li><b>Schichten eintragen:</b> Deine Schichten erscheinen im Kalender auf deinem Handy. Ändert sich dein Plan, passt die App sie an.</li></ul></div><img src="anleitung/hk.jpg" alt="Einstellungen unter Termine und Kalender" width="420" height="717" loading="lazy"></section>
+<section class="st" id="gehalt"><h2>Gehalt berechnen</h2><div><span class="tag">Vollversion, in den ersten 7 Tagen gratis</span><p>Leg dir am besten deine letzte Lohnabrechnung daneben. Du brauchst:</p>
+<ul><li>deine Steuerklasse</li><li>deine Krankenkasse</li><li>deinen Stundenlohn oder dein Monatsgehalt</li></ul>
+<p>Übliche Zuschläge sind schon eingetragen. Vergleiche sie mit deinem Tarifvertrag. Urlaubsgeld und andere Einmalzahlungen trägst du bei den Sonderzahlungen ein.</p>
+<p>Das Ergebnis ist eine Schätzung. Es zählt immer deine Abrechnung.</p></div><img src="anleitung/netto.jpg" alt="Voraussichtliches Netto mit Zuschlägen und Abzügen" width="420" height="717" loading="lazy"></section>
+<section class="st" id="teilen"><h2>Plan teilen</h2><div><span class="tag">Vollversion, in den ersten 7 Tagen gratis</span><p>Im Profil unter „Plan teilen“ gibst du deinen Namen ein, tippst auf „Link teilen“ und verschickst ihn. Gehalt, Termine und Notizen werden nicht mitgeschickt.</p>
+<p>Wer den Link bekommt, sieht deinen Plan auch ohne die Vollversion.</p></div><img src="anleitung/teilen.jpg" alt="Plan per Link teilen" width="420" height="717" loading="lazy"></section>
+<section class="st" id="widget"><h2>Widget auf den Startbildschirm</h2><div><ul><li><b>iPhone:</b> Halte eine freie Stelle auf dem Startbildschirm gedrückt. Tippe oben auf „Bearbeiten“, dann auf „Widget hinzufügen“ und suche „Schichtplaner“.</li><li><b>Android:</b> Halte eine freie Stelle gedrückt, tippe auf „Widgets“ und suche „Schichtplaner“.</li></ul></div><img src="anleitung/widget.jpg" alt="Großes Widget mit Monatskalender" width="420" height="717" loading="lazy"></section>
+<section class="st" id="sicherung"><h2>Neues Handy? Erst sichern</h2><div><p>Deine Daten liegen nur auf deinem Gerät. Speichere deshalb im Profil unter „Sicherung“ eine Datei und lade sie auf dem neuen Handy wieder.</p>
+<p>Im Profil änderst du auch alles andere, was du bei der Einrichtung angegeben hast.</p></div><img src="anleitung/profil.jpg" alt="Profil mit allen Einstellungen" width="420" height="717" loading="lazy"></section>
+<p style="border-top:1px solid var(--line);padding-top:20px">Etwas klappt nicht? Schau unter <a href="support.html">Hilfe &amp; Kontakt</a> oder schreib an <a href="mailto:schichtplaner.rechner@gmail.com">schichtplaner.rechner@gmail.com</a>.</p>
+<footer>© 2026 Jörg Stöber · <a href="datenschutz.html">Datenschutz</a> · <a href="impressum.html">Impressum</a></footer>
+</main>
+</body>
+</html>
